@@ -17,18 +17,80 @@
       "z": 2
     }
   },
+  "ui": {
+    "title": {
+      "name": "Titulo",
+      "file": "titulo.png",
+      "x": 50,
+      "y": 16,
+      "width": 65,
+      "height": 22,
+      "z": 20
+    },
+    "pressStart": {
+      "name": "Press Start",
+      "file": "pressstart.png",
+      "x": 50,
+      "y": 74,
+      "width": 36,
+      "height": 16,
+      "z": 21
+    }
+  },
   "characters": [
     {
-      "name": "Personagens",
+      "name": "Personagem 1",
       "file": "personagens.png",
-      "grid": [3, 3],
-      "frame": [1, 1],
-      "x": 50,
+      "x": 14,
       "y": 62,
-      "width": 40,
-      "height": 65,
+      "width": 14,
+      "height": 42,
+      "z": 6
+    },
+    {
+      "name": "Personagem 2",
+      "file": "personagens.png",
+      "x": 28,
+      "y": 62,
+      "width": 14,
+      "height": 42,
       "z": 5
+    },
+    {
+      "name": "Personagem 3",
+      "file": "personagens.png",
+      "x": 42,
+      "y": 62,
+      "width": 14,
+      "height": 42,
+      "z": 4
+    },
+    {
+      "name": "Personagem 4",
+      "file": "personagens.png",
+      "x": 58,
+      "y": 62,
+      "width": 14,
+      "height": 42,
+      "z": 4
+    },
+    {
+      "name": "Personagem 5",
+      "file": "personagens.png",
+      "x": 72,
+      "y": 62,
+      "width": 14,
+      "height": 42,
+      "z": 5
+    },
+    {
+      "name": "Personagem 6",
+      "file": "personagens.png",
+      "x": 86,
+      "y": 62,
+      "width": 14,
+      "height": 42,
+      "z": 6
     }
   ]
 }
-
