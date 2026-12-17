@@ -1,11 +1,12 @@
-const CACHE_NAME = "game-project-v2";
+const CACHE_NAME = "game-project-v3";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
   "./sprites.json",
-  "./menuinicial.mp3",
+  "./menu%20inicial.mp3",
+  "./sprites%20dos%20menus%20(2).png",
   "./ceu.png",
   "./cenario.png",
   "./personagens.png"
