@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Game Project</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;position:fixed;background:#080d19;touch-action:none;font-family:Arial,sans-serif;color:white}
+button,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:none}
+#game{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#080d19;isolation:isolate}
+#world{position:absolute;inset:0;overflow:hidden}
+.layer{position:absolute;background-position:center;background-repeat:no-repeat;background-size:100% 100%;transform:translate(-50%,-50%)}
+#characters{position:absolute;inset:0;pointer-events:none}
+.character{position:absolute;transform:translate(-50%,-50%);background-repeat:no-repeat}
+#title{position:absolute;z-index:20;top:9%;left:0;width:100%;text-align:center;font-size:clamp(26px,5vw,56px);font-weight:900;letter-spacing:5px;text-shadow:0 3px 8px #000}
+#pressStart{position:absolute;z-index:21;top:67%;left:50%;transform:translate(-50%,-50%);font-size:clamp(17px,3vw,27px);font-weight:bold;letter-spacing:3px;text-shadow:0 2px 6px #000;padding:15px 25px;white-space:nowrap}
+#quick{position:absolute;z-index:30;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:9px}
+#quick button,#settingsButton{width:43px;height:43px;border:1px solid #ffffff55;border-radius:10px;background:#101827cc;font-size:24px}
+#settingsButton{position:absolute;z-index:30;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+.off{opacity:.4!important}
+#settingsPanel{position:absolute;z-index:50;inset:0;margin:auto;width:min(440px,90vw);height:min(85%,560px);background:#101827f5;border:1px solid #ffffff44;border-radius:14px;padding:16px;display:flex;flex-direction:column;box-shadow:0 10px 50px #000b}
+.hidden{display:none!important}
+.panelHeader{display:flex;justify-content:space-between;align-items:center}
+.panelHeader h2{font-size:18px;letter-spacing:2px}
+#closeSettings{font-size:30px;width:40px;height:40px}
+.panelContent{overflow:auto;touch-action:pan-y}
+.panelContent h3{font-size:13px;color:#9db9ed;margin:20px 0 10px}
+#gamepadList{width:100%;padding:12px;background:#080d19;color:white;border:1px solid #ffffff44;border-radius:7px}
+#gamepadStatus,.hint{font-size:12px;color:#aab5c8;line-height:1.5;margin-top:10px}
+#mappingList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mapButton{padding:10px;background:#202e44;border:1px solid #ffffff22;border-radius:7px;font-size:12px}
+.mapButton.waiting{background:#75521c}
+#touchControls{position:absolute;z-index:40;inset:auto 0 0;height:42%;padding:8px 15px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.touchSide{position:relative;width:43%;height:100%;pointer-events:none}
+.touchSide button{pointer-events:auto;color:white;background:#17263bbd;border:1px solid #ffffff66;border-radius:50%;width:43px;height:43px;font-weight:bold;font-size:15px}
+.shoulder{display:flex;justify-content:space-between;gap:8px}
+.shoulder button{border-radius:9px;width:55px;height:32px;font-size:12px}
+.dpad,.faceButtons{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px}
+.dpad{left:0;bottom:12%}
+.dpad div,.faceButtons div{display:flex;gap:3px}
+.dpad button{border-radius:9px;width:40px;height:40px}
+.faceButtons{right:0;bottom:19%}
+.faceButtons div{gap:22px}
+.faceButtons button{width:43px;height:43px}
+.faceButtons [data-control="TRIANGLE"]{color:#7bff9a}
+.faceButtons [data-control="CIRCLE"]{color:#ff8585}
+.faceButtons [data-control="SQUARE"]{color:#91b9ff}
+.faceButtons [data-control="X"]{color:#bda2ff}
+.systemButtons{position:absolute;right:0;bottom:0;display:flex;gap:8px}
+.systemButtons button{width:auto;height:27px;border-radius:7px;font-size:9px;padding:0 9px}
+.analog{position:absolute;bottom:0;left:44%;width:65px;height:65px;border:2px solid #ffffff55;border-radius:50%;background:#10182788;pointer-events:auto;touch-action:none}
+.touchRight .analog{left:0}
+.stick{position:absolute;width:30px;height:30px;border-radius:50%;background:#b8c7dcaa;border:2px solid #fff8;left:50%;top:50%;transform:translate(-50%,-50%)}
+button:active{filter:brightness(1.5)}
+@media(orientation:portrait){
+ #game:after{content:"GIRE O DISPOSITIVO";position:absolute;z-index:100;inset:0;display:grid;place-items:center;background:#080d19;font-size:20px;font-weight:bold;letter-spacing:3px}
+}
+</style>
+</head>
+
+<body>
+<main id="game">
+
+  <div id="world">
+    <div id="characters"></div>
+  </div>
+
+  <header id="title">GAME TITLE</header>
+  <button id="pressStart">PRESS START</button>
+
+  <div id="quick">
+    <button id="soundToggle" aria-label="Som">♪</button>
+    <button id="touchToggle" aria-label="Controles touch">⊙</button>
+  </div>
+
+  <button id="settingsButton" aria-label="Configurações">⚙</button>
+
+  <section id="settingsPanel" class="hidden">
+    <div class="panelHeader">
+      <h2>CONFIGURAÇÃO</h2>
+      <button id="closeSettings">×</button>
+    </div>
+
+    <div class="panelContent">
+      <h3>CONTROLE FÍSICO</h3>
+      <select id="gamepadList">
+        <option value="">Nenhum controle detectado</option>
+      </select>
+      <p id="gamepadStatus">Conecte um controle USB ou Bluetooth.</p>
+
+      <h3>MAPEAMENTO</h3>
+      <div id="mappingList"></div>
+      <p class="hint">Selecione um comando e pressione o botão correspondente no controle.</p>
+    </div>
+  </section>
+
+  <div id="touchControls" class="hidden">
+
+    <div class="touchSide">
+      <div class="shoulder">
+        <button data-control="L2">L2</button>
+        <button data-control="L1">L1</button>
+      </div>
+
+      <div class="dpad">
+        <button data-control="UP">▲</button>
+        <div>
+          <button data-control="LEFT">◀</button>
+          <button data-control="RIGHT">▶</button>
+        </div>
+        <button data-control="DOWN">▼</button>
+      </div>
+
+      <div class="analog" id="leftStick"><div class="stick"></div></div>
+    </div>
+
+    <div class="touchSide touchRight">
+      <div class="shoulder">
+        <button data-control="R1">R1</button>
+        <button data-control="R2">R2</button>
+      </div>
+
+      <div class="faceButtons">
+        <button data-control="TRIANGLE">△</button>
+        <div>
+          <button data-control="SQUARE">□</button>
+          <button data-control="CIRCLE">○</button>
+        </div>
+        <button data-control="X">×</button>
+      </div>
+
+      <div class="systemButtons">
+        <button data-control="SELECT">SELECT</button>
+        <button data-control="START">START</button>
+      </div>
+
+      <div class="analog" id="rightStick"><div class="stick"></div></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+"use strict";
+
+/* =================================
+   ESTADO E CONFIGURAÇÕES
+================================= */
+
+const $=id=>document.getElementById(id);
+
+const state={
+  sound:localStorage.getItem("sound")!=="false",
+  touch:localStorage.getItem("touch")==="true",
+  selectedPad:0,
+  capture:null,
+  mapping:JSON.parse(localStorage.getItem("mapping")||"{}")
+};
+
+const COMMANDS=[
+  "UP","DOWN","LEFT","RIGHT",
+  "X","CIRCLE","SQUARE","TRIANGLE",
+  "L1","R1","L2","R2","START","SELECT"
+];
+
+const DEFAULT_MAPPING={
+  UP:12,DOWN:13,LEFT:14,RIGHT:15,
+  X:0,CIRCLE:1,SQUARE:2,TRIANGLE:3,
+  L1:4,R1:5,L2:6,R2:7,SELECT:8,START:9
+};
+
+state.mapping={...DEFAULT_MAPPING,...state.mapping};
+
+/* =================================
+   CARREGAMENTO DO JSON DE SPRITES
+================================= */
+
+async function loadSprites(){
+  try{
+    const response=await fetch("sprites.json");
+    if(!response.ok)throw new Error("sprites.json não encontrado");
+
+    const config=await response.json();
+
+    const world=$("world");
+
+    Object.entries(config.background).forEach(([name,data])=>{
+      const layer=document.createElement("div");
+      layer.className="layer";
+      layer.id="layer-"+name;
+
+      layer.style.backgroundImage=`url("${data.file}")`;
+      layer.style.width=data.width+"%";
+      layer.style.height=data.height+"%";
+      layer.style.left=data.x+"%";
+      layer.style.top=data.y+"%";
+      layer.style.zIndex=data.z;
+
+      world.insertBefore(layer,$("characters"));
+    });
+
+    config.characters.forEach(data=>{
+      const el=document.createElement("div");
+      el.className="character";
+      el.style.backgroundImage=`url("${data.file}")`;
+
+      const [cols,rows]=data.grid;
+      const [col,row]=data.frame;
+
+      el.style.backgroundSize=`${cols*100}% ${rows*100}%`;
+      el.style.backgroundPosition=
+        `${cols>1?(col-1)/(cols-1)*100:0}% ${rows>1?(row-1)/(rows-1)*100:0}%`;
+
+      el.style.width=data.width+"%";
+      el.style.height=data.height+"%";
+      el.style.left=data.x+"%";
+      el.style.top=data.y+"%";
+      el.style.zIndex=data.z;
+
+      el.dataset.name=data.name||"";
+      $("characters").appendChild(el);
+    });
+
+    window.SpriteConfig=config;
+    console.log("Sprites carregados:",config);
+
+  }catch(error){
+    console.error("Erro ao carregar sprites:",error);
+    $("title").textContent="ERRO NOS SPRITES";
+  }
+}
+
+/* =================================
+   TOGGLES
+================================= */
+
+function updateToggles(){
+  $("soundToggle").classList.toggle("off",!state.sound);
+  $("touchToggle").classList.toggle("off",!state.touch);
+  $("touchControls").classList.toggle("hidden",!state.touch);
+}
+
+$("soundToggle").onclick=()=>{
+  state.sound=!state.sound;
+  localStorage.setItem("sound",state.sound);
+  updateToggles();
+};
+
+$("touchToggle").onclick=()=>{
+  state.touch=!state.touch;
+  localStorage.setItem("touch",state.touch);
+  updateToggles();
+};
+
+/* =================================
+   PAINEL DE CONFIGURAÇÃO
+================================= */
+
+$("settingsButton").onclick=()=>{
+  $("settingsPanel").classList.remove("hidden");
+  refreshGamepads();
+};
+
+$("closeSettings").onclick=()=>{
+  state.capture=null;
+  localStorage.setItem("mapping",JSON.stringify(state.mapping));
+  $("settingsPanel").classList.add("hidden");
+  renderMapping();
+};
+
+/* =================================
+   GAMEPAD
+================================= */
+
+function getPads(){
+  return [...(navigator.getGamepads?.()||[])].filter(Boolean);
+}
+
+function refreshGamepads(){
+  const pads=getPads();
+  const list=$("gamepadList");
+  const previous=state.selectedPad;
+
+  list.innerHTML="";
+
+  if(!pads.length){
+    list.add(new Option("Nenhum controle detectado",""));
+    $("gamepadStatus").textContent="Conecte um controle USB ou Bluetooth.";
+    return;
+  }
+
+  pads.forEach(p=>list.add(new Option(p.id,p.index)));
+
+  state.selectedPad=pads.some(p=>p.index===previous)?previous:pads[0].index;
+  list.value=String(state.selectedPad);
+  $("gamepadStatus").textContent=pads.length+" controle(s) detectado(s).";
+}
+
+$("gamepadList").onchange=e=>{
+  state.selectedPad=Number(e.target.value);
+};
+
+function renderMapping(){
+  const box=$("mappingList");
+  box.innerHTML="";
+
+  COMMANDS.forEach(command=>{
+    const btn=document.createElement("button");
+    btn.className="mapButton";
+    btn.textContent=command+" : "+(state.mapping[command]??"—");
+
+    if(state.capture===command)btn.classList.add("waiting");
+
+    btn.onclick=()=>{
+      state.capture=command;
+      renderMapping();
+      $("gamepadStatus").textContent="Pressione o botão físico para "+command;
+    };
+
+    box.appendChild(btn);
+  });
+}
+
+let previousButtons={};
+let activeInputs={};
+
+function sendInput(command,pressed,source){
+  window.dispatchEvent(new CustomEvent("gameinput",{
+    detail:{command,pressed,source}
+  }));
+}
+
+function sendAnalog(stick,x,y,source){
+  window.dispatchEvent(new CustomEvent("gameanalog",{
+    detail:{stick,x,y,source}
+  }));
+}
+
+function scanGamepad(){
+  const pads=getPads();
+  const pad=pads.find(p=>p.index===state.selectedPad);
+
+  if(pad){
+    pad.buttons.forEach((button,index)=>{
+      const key=pad.index+"_"+index;
+      const pressed=button.pressed;
+
+      if(pressed&&!previousButtons[key]&&state.capture){
+        state.mapping[state.capture]=index;
+        state.capture=null;
+        localStorage.setItem("mapping",JSON.stringify(state.mapping));
+        $("gamepadStatus").textContent="Botão configurado!";
+        renderMapping();
+      }
+
+      previousButtons[key]=pressed;
+    });
+
+    COMMANDS.forEach(command=>{
+      const index=state.mapping[command];
+      const pressed=index!==undefined&&!!pad.buttons[index]?.pressed;
+      const key=pad.index+"_"+command;
+
+      if(activeInputs[key]!==pressed){
+        activeInputs[key]=pressed;
+        sendInput(command,pressed,"gamepad");
+      }
+    });
+
+    sendAnalog("left",pad.axes[0]||0,pad.axes[1]||0,"gamepad");
+    sendAnalog("right",pad.axes[2]||0,pad.axes[3]||0,"gamepad");
+  }
+
+  requestAnimationFrame(scanGamepad);
+}
+
+window.addEventListener("gamepadconnected",refreshGamepads);
+window.addEventListener("gamepaddisconnected",refreshGamepads);
+
+/* =================================
+   CONTROLES TOUCH
+================================= */
+
+document.querySelectorAll("[data-control]").forEach(btn=>{
+  const command=btn.dataset.control;
+  const pointers=new Set();
+
+  btn.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    pointers.add(e.pointerId);
+    btn.setPointerCapture(e.pointerId);
+    sendInput(command,true,"touch");
+  });
+
+  function release(e){
+    if(!pointers.has(e.pointerId))return;
+    pointers.delete(e.pointerId);
+    if(!pointers.size)sendInput(command,false,"touch");
+  }
+
+  ["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
+    btn.addEventListener(event,release);
+  });
+});
+
+function setupStick(el,name){
+  let pointer=null;
+
+  function move(e){
+    if(pointer!==e.pointerId)return;
+
+    const r=el.getBoundingClientRect();
+    let x=(e.clientX-r.left-r.width/2)/25;
+    let y=(e.clientY-r.top-r.height/2)/25;
+
+    const length=Math.hypot(x,y);
+    if(length>1){x/=length;y/=length;}
+
+    const stick=el.querySelector(".stick");
+    stick.style.left=(50+x*35)+"%";
+    stick.style.top=(50+y*35)+"%";
+
+    sendAnalog(name,x,y,"touch");
+  }
+
+  function end(e){
+    if(pointer!==e.pointerId)return;
+    pointer=null;
+
+    const stick=el.querySelector(".stick");
+    stick.style.left="50%";
+    stick.style.top="50%";
+    sendAnalog(name,0,0,"touch");
+  }
+
+  el.addEventListener("pointerdown",e=>{
+    pointer=e.pointerId;
+    el.setPointerCapture(e.pointerId);
+    move(e);
+  });
+
+  el.addEventListener("pointermove",move);
+  el.addEventListener("pointerup",end);
+  el.addEventListener("pointercancel",end);
+}
+
+/* =================================
+   MENU E TELA CHEIA
+================================= */
+
+$("pressStart").onclick=async()=>{
+  if($("pressStart").disabled)return;
+
+  $("pressStart").disabled=true;
+  $("pressStart").textContent="LOADING...";
+
+  try{
+    if(!document.fullscreenElement){
+      await document.documentElement.requestFullscreen();
+    }
+
+    if(screen.orientation?.lock){
+      await screen.orientation.lock("landscape");
+    }
+  }catch(error){
+    console.log("Tela cheia/orientação indisponível:",error);
+  }
+
+  window.dispatchEvent(new CustomEvent("gamestart"));
+};
+
+/* =================================
+   INICIALIZAÇÃO
+================================= */
+
+async function init(){
+  setupStick($("leftStick"),"left");
+  setupStick($("rightStick"),"right");
+
+  updateToggles();
+  renderMapping();
+  refreshGamepads();
+
+  await loadSprites();
+
+  scanGamepad();
+}
+
+init();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then(() => console.log("App pronto para instalar!"))
+      .catch((err) => console.error("Erro no Service Worker:", err));
+  });
+}
+
+window.GameState=state;
+window.sendGameInput=sendInput;
+window.sendGameAnalog=sendAnalog;
+</script>
+</body>
+</html>

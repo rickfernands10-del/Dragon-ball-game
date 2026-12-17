@@ -1,0 +1,34 @@
+{
+  "background": {
+    "sky": {
+      "file": "ceu.png",
+      "x": 50,
+      "y": 50,
+      "width": 100,
+      "height": 100,
+      "z": 1
+    },
+    "scenery": {
+      "file": "cenario.png",
+      "x": 50,
+      "y": 50,
+      "width": 100,
+      "height": 100,
+      "z": 2
+    }
+  },
+  "characters": [
+    {
+      "name": "Personagens",
+      "file": "personagens.png",
+      "grid": [3, 3],
+      "frame": [1, 1],
+      "x": 50,
+      "y": 62,
+      "width": 40,
+      "height": 65,
+      "z": 5
+    }
+  ]
+}
+
