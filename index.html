@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Game Project</title>
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -17,15 +17,29 @@ button,select{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;touch-action:none}
 #game{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#080d19;isolation:isolate}
 #world{position:absolute;inset:0;overflow:hidden}
-.layer{position:absolute;background-position:center;background-repeat:no-repeat;background-size:100% 100%;transform:translate(-50%,-50%)}
+
+/* Camadas de fundo sem esticar */
+.layer{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.layer img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+
+/* Personagens sem esticar */
 #characters{position:absolute;inset:0;pointer-events:none}
-.character{position:absolute;transform:translate(-50%,-50%);background-repeat:no-repeat}
-#title{position:absolute;z-index:20;top:9%;left:0;width:100%;text-align:center;font-size:clamp(26px,5vw,56px);font-weight:900;letter-spacing:5px;text-shadow:0 3px 8px #000}
-#pressStart{position:absolute;z-index:21;top:67%;left:50%;transform:translate(-50%,-50%);font-size:clamp(17px,3vw,27px);font-weight:bold;letter-spacing:3px;text-shadow:0 2px 6px #000;padding:15px 25px;white-space:nowrap}
+.character{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.character img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+.character.sheet{display:block;background-repeat:no-repeat}
+
+/* Título e Press Start como sprites sem esticar */
+#titleSprite{position:absolute;z-index:20;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#titleSprite img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+
+#pressStart{position:absolute;z-index:21;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;padding:8px}
+#pressStart img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+
 #quick{position:absolute;z-index:30;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:9px}
 #quick button,#settingsButton{width:43px;height:43px;border:1px solid #ffffff55;border-radius:10px;background:#101827cc;font-size:24px}
 #settingsButton{position:absolute;z-index:30;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
 .off{opacity:.4!important}
+
 #settingsPanel{position:absolute;z-index:50;inset:0;margin:auto;width:min(440px,90vw);height:min(85%,560px);background:#101827f5;border:1px solid #ffffff44;border-radius:14px;padding:16px;display:flex;flex-direction:column;box-shadow:0 10px 50px #000b}
 .hidden{display:none!important}
 .panelHeader{display:flex;justify-content:space-between;align-items:center}
@@ -38,27 +52,7 @@ button{border:0;background:none;cursor:pointer;touch-action:none}
 #mappingList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .mapButton{padding:10px;background:#202e44;border:1px solid #ffffff22;border-radius:7px;font-size:12px}
 .mapButton.waiting{background:#75521c}
-#touchControls{position:absolute;z-index:40;inset:auto 0 0;height:42%;padding:8px 15px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-.touchSide{position:relative;width:43%;height:100%;pointer-events:none}
-.touchSide button{pointer-events:auto;color:white;background:#17263bbd;border:1px solid #ffffff66;border-radius:50%;width:43px;height:43px;font-weight:bold;font-size:15px}
-.shoulder{display:flex;justify-content:space-between;gap:8px}
-.shoulder button{border-radius:9px;width:55px;height:32px;font-size:12px}
-.dpad,.faceButtons{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px}
-.dpad{left:0;bottom:12%}
-.dpad div,.faceButtons div{display:flex;gap:3px}
-.dpad button{border-radius:9px;width:40px;height:40px}
-.faceButtons{right:0;bottom:19%}
-.faceButtons div{gap:22px}
-.faceButtons button{width:43px;height:43px}
-.faceButtons [data-control="TRIANGLE"]{color:#7bff9a}
-.faceButtons [data-control="CIRCLE"]{color:#ff8585}
-.faceButtons [data-control="SQUARE"]{color:#91b9ff}
-.faceButtons [data-control="X"]{color:#bda2ff}
-.systemButtons{position:absolute;right:0;bottom:0;display:flex;gap:8px}
-.systemButtons button{width:auto;height:27px;border-radius:7px;font-size:9px;padding:0 9px}
-.analog{position:absolute;bottom:0;left:44%;width:65px;height:65px;border:2px solid #ffffff55;border-radius:50%;background:#10182788;pointer-events:auto;touch-action:none}
-.touchRight .analog{left:0}
-.stick{position:absolute;width:30px;height:30px;border-radius:50%;background:#b8c7dcaa;border:2px solid #fff8;left:50%;top:50%;transform:translate(-50%,-50%)}
+
 button:active{filter:brightness(1.5)}
 @media(orientation:portrait){
  #game:after{content:"GIRE O DISPOSITIVO";position:absolute;z-index:100;inset:0;display:grid;place-items:center;background:#080d19;font-size:20px;font-weight:bold;letter-spacing:3px}
@@ -73,12 +67,11 @@ button:active{filter:brightness(1.5)}
     <div id="characters"></div>
   </div>
 
-  <header id="title">GAME TITLE</header>
-  <button id="pressStart">PRESS START</button>
+  <div id="titleSprite" aria-label="Título do jogo"></div>
+  <button id="pressStart" aria-label="Press Start"></button>
 
   <div id="quick">
     <button id="soundToggle" aria-label="Som">♪</button>
-    <button id="touchToggle" aria-label="Controles touch">⊙</button>
   </div>
 
   <button id="settingsButton" aria-label="Configurações">⚙</button>
@@ -102,50 +95,6 @@ button:active{filter:brightness(1.5)}
     </div>
   </section>
 
-  <div id="touchControls" class="hidden">
-
-    <div class="touchSide">
-      <div class="shoulder">
-        <button data-control="L2">L2</button>
-        <button data-control="L1">L1</button>
-      </div>
-
-      <div class="dpad">
-        <button data-control="UP">▲</button>
-        <div>
-          <button data-control="LEFT">◀</button>
-          <button data-control="RIGHT">▶</button>
-        </div>
-        <button data-control="DOWN">▼</button>
-      </div>
-
-      <div class="analog" id="leftStick"><div class="stick"></div></div>
-    </div>
-
-    <div class="touchSide touchRight">
-      <div class="shoulder">
-        <button data-control="R1">R1</button>
-        <button data-control="R2">R2</button>
-      </div>
-
-      <div class="faceButtons">
-        <button data-control="TRIANGLE">△</button>
-        <div>
-          <button data-control="SQUARE">□</button>
-          <button data-control="CIRCLE">○</button>
-        </div>
-        <button data-control="X">×</button>
-      </div>
-
-      <div class="systemButtons">
-        <button data-control="SELECT">SELECT</button>
-        <button data-control="START">START</button>
-      </div>
-
-      <div class="analog" id="rightStick"><div class="stick"></div></div>
-    </div>
-  </div>
-
 </main>
 
 <script>
@@ -159,7 +108,6 @@ const $=id=>document.getElementById(id);
 
 const state={
   sound:localStorage.getItem("sound")!=="false",
-  touch:localStorage.getItem("touch")==="true",
   selectedPad:0,
   capture:null,
   mapping:JSON.parse(localStorage.getItem("mapping")||"{}")
@@ -180,8 +128,70 @@ const DEFAULT_MAPPING={
 state.mapping={...DEFAULT_MAPPING,...state.mapping};
 
 /* =================================
+   ÁUDIO DO MENU INICIAL
+================================= */
+
+const menuMusic=new Audio("menuinicial.mp3");
+menuMusic.loop=true;
+menuMusic.preload="auto";
+
+function syncAudio(){
+  menuMusic.muted=!state.sound;
+  if(!state.sound){
+    menuMusic.pause();
+  }else if(menuMusic.paused){
+    menuMusic.play().catch(()=>{});
+  }
+}
+
+window.addEventListener("pointerdown",()=>{
+  if(state.sound&&menuMusic.paused){
+    menuMusic.play().catch(()=>{});
+  }
+},{passive:true});
+
+/* =================================
    CARREGAMENTO DO JSON DE SPRITES
 ================================= */
+
+function applyBox(el,data,defaults){
+  const x=data?.x ?? defaults.x;
+  const y=data?.y ?? defaults.y;
+  const width=data?.width ?? defaults.width;
+  const height=data?.height ?? defaults.height;
+  const z=data?.z ?? defaults.z;
+
+  el.style.left=x+"%";
+  el.style.top=y+"%";
+  el.style.width=width+"%";
+  el.style.height=height+"%";
+  el.style.zIndex=z;
+}
+
+function renderSpriteItem(container,data,defaults){
+  container.innerHTML="";
+  applyBox(container,data,defaults);
+
+  if(!data?.file)return;
+
+  if(data.grid){
+    const [cols,rows]=data.grid;
+    const [col,row]=data.frame||[1,1];
+    container.classList.add("sheet");
+    container.style.backgroundImage=`url("${data.file}")`;
+    container.style.backgroundSize=`${cols*100}% ${rows*100}%`;
+    container.style.backgroundPosition=
+      `${cols>1?(col-1)/(cols-1)*100:0}% ${rows>1?(row-1)/(rows-1)*100:0}%`;
+  }else{
+    container.classList.remove("sheet");
+    container.style.backgroundImage="";
+    const img=document.createElement("img");
+    img.src=data.file;
+    img.alt=data.name||"";
+    img.draggable=false;
+    container.appendChild(img);
+  }
+}
 
 async function loadSprites(){
   try{
@@ -189,52 +199,47 @@ async function loadSprites(){
     if(!response.ok)throw new Error("sprites.json não encontrado");
 
     const config=await response.json();
-
     const world=$("world");
 
-    Object.entries(config.background).forEach(([name,data])=>{
+    world.querySelectorAll(".layer").forEach(el=>el.remove());
+    $("characters").innerHTML="";
+
+    Object.entries(config.background||{}).forEach(([name,data])=>{
       const layer=document.createElement("div");
       layer.className="layer";
       layer.id="layer-"+name;
+      applyBox(layer,data,{x:50,y:50,width:100,height:100,z:1});
 
-      layer.style.backgroundImage=`url("${data.file}")`;
-      layer.style.width=data.width+"%";
-      layer.style.height=data.height+"%";
-      layer.style.left=data.x+"%";
-      layer.style.top=data.y+"%";
-      layer.style.zIndex=data.z;
+      if(data.file){
+        const img=document.createElement("img");
+        img.src=data.file;
+        img.alt=name;
+        img.draggable=false;
+        layer.appendChild(img);
+      }
 
       world.insertBefore(layer,$("characters"));
     });
 
-    config.characters.forEach(data=>{
+    if(config.ui?.title){
+      renderSpriteItem($("titleSprite"),config.ui.title,{x:50,y:16,width:60,height:22,z:20});
+    }
+
+    if(config.ui?.pressStart){
+      renderSpriteItem($("pressStart"),config.ui.pressStart,{x:50,y:72,width:36,height:16,z:21});
+    }
+
+    (config.characters||[]).forEach(data=>{
       const el=document.createElement("div");
       el.className="character";
-      el.style.backgroundImage=`url("${data.file}")`;
-
-      const [cols,rows]=data.grid;
-      const [col,row]=data.frame;
-
-      el.style.backgroundSize=`${cols*100}% ${rows*100}%`;
-      el.style.backgroundPosition=
-        `${cols>1?(col-1)/(cols-1)*100:0}% ${rows>1?(row-1)/(rows-1)*100:0}%`;
-
-      el.style.width=data.width+"%";
-      el.style.height=data.height+"%";
-      el.style.left=data.x+"%";
-      el.style.top=data.y+"%";
-      el.style.zIndex=data.z;
-
       el.dataset.name=data.name||"";
+      renderSpriteItem(el,data,{x:50,y:62,width:16,height:45,z:5});
       $("characters").appendChild(el);
     });
 
     window.SpriteConfig=config;
-    console.log("Sprites carregados:",config);
-
   }catch(error){
     console.error("Erro ao carregar sprites:",error);
-    $("title").textContent="ERRO NOS SPRITES";
   }
 }
 
@@ -242,22 +247,15 @@ async function loadSprites(){
    TOGGLES
 ================================= */
 
-function updateToggles(){
+function updateSoundToggle(){
   $("soundToggle").classList.toggle("off",!state.sound);
-  $("touchToggle").classList.toggle("off",!state.touch);
-  $("touchControls").classList.toggle("hidden",!state.touch);
+  syncAudio();
 }
 
 $("soundToggle").onclick=()=>{
   state.sound=!state.sound;
   localStorage.setItem("sound",state.sound);
-  updateToggles();
-};
-
-$("touchToggle").onclick=()=>{
-  state.touch=!state.touch;
-  localStorage.setItem("touch",state.touch);
-  updateToggles();
+  updateSoundToggle();
 };
 
 /* =================================
@@ -386,73 +384,6 @@ window.addEventListener("gamepadconnected",refreshGamepads);
 window.addEventListener("gamepaddisconnected",refreshGamepads);
 
 /* =================================
-   CONTROLES TOUCH
-================================= */
-
-document.querySelectorAll("[data-control]").forEach(btn=>{
-  const command=btn.dataset.control;
-  const pointers=new Set();
-
-  btn.addEventListener("pointerdown",e=>{
-    e.preventDefault();
-    pointers.add(e.pointerId);
-    btn.setPointerCapture(e.pointerId);
-    sendInput(command,true,"touch");
-  });
-
-  function release(e){
-    if(!pointers.has(e.pointerId))return;
-    pointers.delete(e.pointerId);
-    if(!pointers.size)sendInput(command,false,"touch");
-  }
-
-  ["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
-    btn.addEventListener(event,release);
-  });
-});
-
-function setupStick(el,name){
-  let pointer=null;
-
-  function move(e){
-    if(pointer!==e.pointerId)return;
-
-    const r=el.getBoundingClientRect();
-    let x=(e.clientX-r.left-r.width/2)/25;
-    let y=(e.clientY-r.top-r.height/2)/25;
-
-    const length=Math.hypot(x,y);
-    if(length>1){x/=length;y/=length;}
-
-    const stick=el.querySelector(".stick");
-    stick.style.left=(50+x*35)+"%";
-    stick.style.top=(50+y*35)+"%";
-
-    sendAnalog(name,x,y,"touch");
-  }
-
-  function end(e){
-    if(pointer!==e.pointerId)return;
-    pointer=null;
-
-    const stick=el.querySelector(".stick");
-    stick.style.left="50%";
-    stick.style.top="50%";
-    sendAnalog(name,0,0,"touch");
-  }
-
-  el.addEventListener("pointerdown",e=>{
-    pointer=e.pointerId;
-    el.setPointerCapture(e.pointerId);
-    move(e);
-  });
-
-  el.addEventListener("pointermove",move);
-  el.addEventListener("pointerup",end);
-  el.addEventListener("pointercancel",end);
-}
-
-/* =================================
    MENU E TELA CHEIA
 ================================= */
 
@@ -460,7 +391,7 @@ $("pressStart").onclick=async()=>{
   if($("pressStart").disabled)return;
 
   $("pressStart").disabled=true;
-  $("pressStart").textContent="LOADING...";
+  $("pressStart").style.opacity="0.5";
 
   try{
     if(!document.fullscreenElement){
@@ -482,10 +413,7 @@ $("pressStart").onclick=async()=>{
 ================================= */
 
 async function init(){
-  setupStick($("leftStick"),"left");
-  setupStick($("rightStick"),"right");
-
-  updateToggles();
+  updateSoundToggle();
   renderMapping();
   refreshGamepads();
 
@@ -508,6 +436,7 @@ if ("serviceWorker" in navigator) {
 window.GameState=state;
 window.sendGameInput=sendInput;
 window.sendGameAnalog=sendAnalog;
+window.menuMusic=menuMusic;
 </script>
 </body>
 </html>
