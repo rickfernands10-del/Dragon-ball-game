@@ -29,11 +29,13 @@ button{border:0;background:none;cursor:pointer;touch-action:none}
 .character.sheet{display:block;background-repeat:no-repeat}
 
 /* Título e Press Start como sprites sem esticar */
-#titleSprite{position:absolute;z-index:20;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#titleSprite{position:absolute;z-index:20;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}
 #titleSprite img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+#titleSprite.sheet{display:block;background-repeat:no-repeat}
 
-#pressStart{position:absolute;z-index:21;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;padding:8px}
+#pressStart{position:absolute;z-index:21;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
 #pressStart img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+#pressStart.sheet{display:block;background-repeat:no-repeat}
 
 #quick{position:absolute;z-index:30;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:9px}
 #quick button,#settingsButton{width:43px;height:43px;border:1px solid #ffffff55;border-radius:10px;background:#101827cc;font-size:24px}
@@ -131,7 +133,8 @@ state.mapping={...DEFAULT_MAPPING,...state.mapping};
    ÁUDIO DO MENU INICIAL
 ================================= */
 
-const menuMusic=new Audio("menuinicial.mp3");
+const MENU_MUSIC_FILE="menu inicial.mp3";
+const menuMusic=new Audio(encodeURI(MENU_MUSIC_FILE));
 menuMusic.loop=true;
 menuMusic.preload="auto";
 
@@ -153,6 +156,10 @@ window.addEventListener("pointerdown",()=>{
 /* =================================
    CARREGAMENTO DO JSON DE SPRITES
 ================================= */
+
+function assetUrl(file){
+  return encodeURI(file);
+}
 
 function applyBox(el,data,defaults){
   const x=data?.x ?? defaults.x;
@@ -178,7 +185,7 @@ function renderSpriteItem(container,data,defaults){
     const [cols,rows]=data.grid;
     const [col,row]=data.frame||[1,1];
     container.classList.add("sheet");
-    container.style.backgroundImage=`url("${data.file}")`;
+    container.style.backgroundImage=`url("${assetUrl(data.file)}")`;
     container.style.backgroundSize=`${cols*100}% ${rows*100}%`;
     container.style.backgroundPosition=
       `${cols>1?(col-1)/(cols-1)*100:0}% ${rows>1?(row-1)/(rows-1)*100:0}%`;
@@ -186,7 +193,7 @@ function renderSpriteItem(container,data,defaults){
     container.classList.remove("sheet");
     container.style.backgroundImage="";
     const img=document.createElement("img");
-    img.src=data.file;
+    img.src=assetUrl(data.file);
     img.alt=data.name||"";
     img.draggable=false;
     container.appendChild(img);
@@ -212,7 +219,7 @@ async function loadSprites(){
 
       if(data.file){
         const img=document.createElement("img");
-        img.src=data.file;
+        img.src=assetUrl(data.file);
         img.alt=name;
         img.draggable=false;
         layer.appendChild(img);
@@ -222,18 +229,18 @@ async function loadSprites(){
     });
 
     if(config.ui?.title){
-      renderSpriteItem($("titleSprite"),config.ui.title,{x:50,y:16,width:60,height:22,z:20});
+      renderSpriteItem($("titleSprite"),config.ui.title,{x:50,y:16,width:45,height:24,z:20});
     }
 
     if(config.ui?.pressStart){
-      renderSpriteItem($("pressStart"),config.ui.pressStart,{x:50,y:72,width:36,height:16,z:21});
+      renderSpriteItem($("pressStart"),config.ui.pressStart,{x:50,y:76,width:38,height:16,z:21});
     }
 
     (config.characters||[]).forEach(data=>{
       const el=document.createElement("div");
       el.className="character";
       el.dataset.name=data.name||"";
-      renderSpriteItem(el,data,{x:50,y:62,width:16,height:45,z:5});
+      renderSpriteItem(el,data,{x:50,y:62,width:14,height:42,z:5});
       $("characters").appendChild(el);
     });
 
