@@ -1,18 +1,16 @@
-const CACHE_NAME = "game-project-v1";
+const CACHE_NAME = "game-project-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
   "./sprites.json",
-  "./icon-192.png",
-  "./icon-512.png",
+  "./menuinicial.mp3",
   "./ceu.png",
   "./cenario.png",
   "./personagens.png"
 ];
 
-// Instala e salva os arquivos no cache
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES_TO_CACHE))
@@ -20,7 +18,6 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// Limpa caches antigos se você atualizar a versão (v1 -> v2)
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -34,7 +31,6 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Carrega do cache quando estiver offline
 self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request).then((response) => {
