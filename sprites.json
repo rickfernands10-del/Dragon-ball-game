@@ -20,19 +20,19 @@
   "ui": {
     "title": {
       "name": "Titulo",
-      "file": "titulo.png",
+      "file": "personagens.png",
       "x": 50,
       "y": 16,
-      "width": 65,
-      "height": 22,
+      "width": 45,
+      "height": 24,
       "z": 20
     },
     "pressStart": {
       "name": "Press Start",
-      "file": "pressstart.png",
+      "file": "sprites dos menus (2).png",
       "x": 50,
-      "y": 74,
-      "width": 36,
+      "y": 76,
+      "width": 38,
       "height": 16,
       "z": 21
     }
